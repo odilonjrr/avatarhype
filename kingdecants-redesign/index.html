@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>King Decants — Luxo em cada gota</title>
+<meta name="description" content="Decants de alta perfumaria, envasados à mão a partir de frascos originais. Experimente antes do frasco inteiro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/products/club-de-nuit.webp">
+<style>
+html,body{background:#0e0f12;margin:0}
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --ink:#0a0908; --ink-2:#121110; --line:rgba(236,233,227,.12);
+  --ivory:#ece9e3; --mute:rgba(236,233,227,.62); --faint:rgba(236,233,227,.4);
+  --gold:#d4af37; --gold-hi:#f1dfa6; --gold-lo:#8f7220;
+  --gold-grad:linear-gradient(176deg,#f8efd2 0%,#e6c76f 34%,#d4af37 58%,#8f7220 100%);
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.22,.8,.3,1);
+  --u:1px; --n:1px;
+}
+body{font-family:var(--sans);color:var(--ivory);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;line-height:1.6}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:1.5px solid var(--gold-hi);outline-offset:4px;border-radius:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------------- HERO SLIDER ---------------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#0e0f12;touch-action:pan-y}
+.stage{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.slide.is-current{visibility:visible;z-index:2}
+.frame{position:absolute;width:calc(1440*var(--u));height:calc(900*var(--u));left:calc(50% - 720*var(--u));top:calc(50% - 450*var(--u) + var(--fy,0px))}
+.layer{position:absolute;inset:0;will-change:transform}
+.word{position:absolute;left:0;width:100%;text-align:center;font-family:var(--serif);font-weight:600;line-height:1;white-space:nowrap;
+  background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.92}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(212,175,55,.26),rgba(212,175,55,0));}
+.shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),rgba(0,0,0,0));filter:blur(calc(4*var(--u)))}
+.bottle{position:absolute;background-size:contain;background-repeat:no-repeat;background-position:center bottom;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,#000 82%,transparent 100%);filter:drop-shadow(0 calc(30*var(--u)) calc(40*var(--u)) rgba(0,0,0,.55))}
+.piece{position:absolute}
+.piece > i{display:block;opacity:.88;width:100%;height:100%;animation:bob var(--d,4s) var(--dl,0s) ease-in-out infinite alternate;transform:rotate(var(--r,0deg))}
+.piece svg{width:100%;height:100%;overflow:visible}
+.corner .piece{filter:blur(calc(10*var(--u)));opacity:.55}
+@keyframes bob{from{transform:translateY(calc(-7*var(--u))) rotate(calc(var(--r,0deg) - 3deg))}to{transform:translateY(calc(7*var(--u))) rotate(calc(var(--r,0deg) + 3deg))}}
+
+.ui{position:absolute;inset:0;z-index:10;pointer-events:none}
+.ui a,.ui button{pointer-events:auto}
+.bar{position:absolute;left:calc(50*var(--n));right:calc(50*var(--n));top:calc(26*var(--n));height:calc(50*var(--n));display:flex;align-items:center}
+.logo img{height:calc(38*var(--n));width:auto}
+.tabs{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:calc(64*var(--n))}
+.tabs button{font-family:var(--serif);font-size:calc(23*var(--n));font-weight:500;letter-spacing:.02em;padding:calc(6*var(--n)) 0;color:var(--mute);transition:color .4s}
+.tabs button[aria-current="true"]{color:var(--ivory)}
+.tabs button:hover{color:var(--ivory)}
+.underline{position:absolute;left:0;bottom:calc(-2*var(--n));height:1.5px;border-radius:2px;background:var(--gold);transition:transform .6s cubic-bezier(.65,0,.35,1),width .6s cubic-bezier(.65,0,.35,1)}
+.acct{margin-left:auto;display:flex;gap:calc(22*var(--n));align-items:center;font-size:calc(13*var(--n));letter-spacing:.18em;text-transform:uppercase;font-weight:500}
+.acct a{color:var(--mute);transition:color .3s}.acct a:hover{color:var(--ivory)}
+.acct .sep{opacity:.35}
+.bag{display:inline-flex;align-items:center;gap:8px}
+.bag svg{width:calc(17*var(--n));height:calc(17*var(--n))}
+
+.meta{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(36*var(--n));text-align:center;display:flex;flex-direction:column;align-items:center;gap:calc(14*var(--n))}
+.meta .kicker{font-size:calc(12*var(--n));letter-spacing:.3em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.shop{display:inline-flex;align-items:center;gap:calc(14*var(--n));font-size:calc(13*var(--n));font-weight:600;letter-spacing:.22em;text-transform:uppercase;padding:calc(14*var(--n)) calc(26*var(--n));border:1px solid rgba(212,175,55,.55);border-radius:999px;color:var(--gold-hi);background:rgba(10,9,8,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .35s,color .35s,border-color .35s;white-space:nowrap}
+.shop:hover{background:var(--gold);color:#120e04;border-color:var(--gold)}
+.shop .price{font-weight:500;letter-spacing:.08em;opacity:.85}
+.arrow{position:absolute;bottom:calc(36*var(--n));width:calc(52*var(--n));height:calc(52*var(--n));display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);transition:border-color .3s}
+.arrow:hover{border-color:rgba(212,175,55,.6)}
+.arrow svg{width:calc(24*var(--n));height:calc(24*var(--n))}
+.arrow.prev{left:calc(50*var(--n))}.arrow.next{right:calc(50*var(--n))}
+.count{position:absolute;left:calc(118*var(--n));bottom:calc(52*var(--n));font-size:calc(12*var(--n));letter-spacing:.24em;color:var(--faint);font-variant-numeric:tabular-nums}
+.count b{color:var(--ivory);font-weight:500}
+.rise{translate:0 14px;opacity:0}
+.revealed .rise{translate:0 0;opacity:1;transition:translate 1s var(--ease) var(--rd,0ms),opacity 1s var(--ease) var(--rd,0ms)}
+
+@media (max-width:820px),(orientation:portrait){
+  .bar{left:20px;right:20px;top:16px;height:40px}
+  .logo img{height:26px}
+  .acct{font-size:11px;gap:10px;letter-spacing:.14em}
+  .acct .txt{display:none}
+  .tabs{top:58px;gap:24px}
+  .tabs button{font-size:18px}
+  .meta{bottom:22px;gap:10px;width:calc(100% - 40px)}
+  .shop{justify-content:center;width:100%}
+  .meta .kicker{font-size:10px;letter-spacing:.24em}
+  .shop{font-size:11px;padding:12px 18px;gap:10px;letter-spacing:.18em}
+  .arrow{width:44px;height:44px;bottom:118px}.arrow svg{width:20px;height:20px}
+  .arrow.prev{left:20px}.arrow.next{right:20px}
+  .count{display:none}
+}
+
+/* ---------------- SECTIONS ---------------- */
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+section.block{background:var(--ink);padding:clamp(88px,12vw,160px) 0;border-top:1px solid var(--line)}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.eyebrow::before{content:"";width:28px;height:1px;background:currentColor;opacity:.7}
+h2{font-family:var(--serif);font-weight:500;font-size:clamp(40px,5.4vw,76px);line-height:1.02;letter-spacing:-.015em;margin:20px 0 0}
+h2 em{font-style:italic;color:var(--gold-hi)}
+.lead{color:var(--mute);font-size:clamp(16px,1.25vw,18px);font-weight:300;max-width:52ch}
+
+.disc{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(40px,7vw,110px);align-items:end}
+.list{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:56px 1fr;gap:16px;padding:28px 0;border-bottom:1px solid var(--line)}
+.row .n{font-family:var(--serif);font-size:22px;color:var(--gold);font-style:italic}
+.row h3{margin:0;font-family:var(--serif);font-weight:500;font-size:26px;line-height:1.15}
+.row p{margin:6px 0 0;color:var(--mute);font-weight:300;font-size:15.5px}
+
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:clamp(40px,5vw,64px)}
+.more{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);display:inline-flex;gap:10px;align-items:center;white-space:nowrap;padding-bottom:10px;border-bottom:1px solid var(--line);transition:color .3s,border-color .3s}
+.more:hover{color:var(--gold-hi);border-color:var(--gold)}
+
+.cols{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.col{position:relative;aspect-ratio:3/4;border:1px solid var(--line);border-radius:4px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#1b1813 0%,#0d0c0b 70%);display:flex;flex-direction:column;justify-content:flex-end;padding:18px;transition:border-color .5s,transform .6s var(--ease)}
+.col img{position:absolute;inset:12% 18% auto;width:64%;height:auto;opacity:.9;transition:transform .8s var(--ease)}
+.col.photo img{inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
+.col.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,9,8,0) 40%,rgba(10,9,8,.92) 100%)}
+.col span{position:relative;z-index:1;font-family:var(--serif);font-size:24px;line-height:1.1}
+.col small{position:relative;z-index:1;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin-top:6px}
+.col:hover{border-color:rgba(212,175,55,.5);transform:translateY(-4px)}
+.col:hover img{transform:scale(1.05)}
+
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.card .ph{position:relative;aspect-ratio:1;border-radius:4px;overflow:hidden;background:#0d0c0b;border:1px solid var(--line)}
+.card .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1s var(--ease)}
+.card:hover .ph img{transform:scale(1.04)}
+.tag{position:absolute;top:12px;left:12px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(10,9,8,.7);border:1px solid rgba(212,175,55,.4);color:var(--gold-hi);backdrop-filter:blur(6px)}
+.card h3{font-family:var(--serif);font-weight:500;font-size:21px;line-height:1.15;margin:18px 0 4px}
+.card .type{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+.card .buy{display:flex;flex-direction:column;align-items:flex-start;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);gap:12px}
+.card .p{font-variant-numeric:tabular-nums;font-size:16px;white-space:nowrap}
+.card .p small{color:var(--faint);font-size:12px;margin-right:4px}
+.add{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-hi);border-bottom:1px solid rgba(212,175,55,.45);padding-bottom:3px;white-space:nowrap;transition:color .3s,border-color .3s}
+.add:hover{color:var(--ivory);border-color:var(--ivory)}
+
+.brand{text-align:center;position:relative;overflow:hidden}
+.brand::before{content:"";position:absolute;left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(212,175,55,.09),transparent);pointer-events:none}
+.brand h2{font-size:clamp(46px,7vw,108px)}
+.manifesto{position:relative;max-width:30em;margin:36px auto 0;font-family:var(--serif);font-size:clamp(22px,2.2vw,30px);line-height:1.4;font-weight:400}
+.manifesto .w{color:rgba(236,233,227,.18);transition:color .5s}
+.manifesto .w.on{color:var(--ivory)}
+.crest{width:56px;height:56px;margin:0 auto 26px;color:var(--gold)}
+
+footer{background:#070707;border-top:1px solid var(--line);padding:72px 0 32px;font-size:14px}
+.fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.2fr;gap:40px}
+footer .logo img{height:34px}
+footer p{color:var(--mute);font-weight:300;margin:16px 0 0;max-width:34ch}
+footer h4{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:500;margin:6px 0 18px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+footer ul a,footer ul li{color:var(--mute)}
+footer ul a:hover{color:var(--ivory)}
+.legal{margin-top:64px;padding-top:24px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:1100px){.cols{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:760px){
+  .disc{grid-template-columns:1fr}
+  .cols{grid-template-columns:repeat(2,1fr);gap:10px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:22px 12px}
+  .card h3{font-size:18px}
+  .head{flex-direction:column;align-items:flex-start}
+  .fgrid{grid-template-columns:1fr 1fr}.fgrid > :first-child{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  .piece > i{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+  .rise{translate:0 0;opacity:1}
+  .underline{transition:none}
+  .manifesto .w{color:var(--ivory)}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="inicio" aria-roledescription="carrossel" aria-label="Decants em destaque">
+  <div class="stage" id="stage"></div>
+
+  <div class="ui" id="ui">
+    <div class="bar">
+      <a class="logo rise" style="--rd:250ms" href="#inicio"><img src="assets/logo.png" alt="King Decants e Perfumaria" width="640" height="129"></a>
+      <nav class="tabs rise" style="--rd:330ms" aria-label="Fragrâncias em destaque" id="tabs"><span class="underline" id="underline"></span></nav>
+      <div class="acct rise" style="--rd:410ms">
+        <a href="#colecoes" class="txt">Coleções</a><span class="sep txt" aria-hidden="true">|</span>
+        <a href="#mais-vendidos" class="bag" aria-label="Sacola">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="txt">Sacola</span>
+        </a>
+      </div>
+    </div>
+
+    <button class="arrow prev rise" style="--rd:490ms" id="prev" aria-label="Fragrância anterior">
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 14H4M12 6l-8 8 8 8"/></svg>
+    </button>
+    <div class="count rise" style="--rd:520ms" aria-hidden="true"><b id="idx">01</b> / 04</div>
+    <div class="meta rise" style="--rd:570ms">
+      <span class="kicker" id="kicker">Decant · Eau de Parfum</span>
+      <a class="shop" id="shop" href="#mais-vendidos"><span id="shopName">Club de Nuit Intense</span><span class="price" id="shopPrice">a partir de R$ 49,90</span></a>
+    </div>
+    <button class="arrow next rise" style="--rd:650ms" id="next" aria-label="Próxima fragrância">
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h20M16 6l8 8-8 8"/></svg>
+    </button>
+    <p class="sr-only" aria-live="polite" id="live"></p>
+  </div>
+</header>
+
+<main>
+  <section class="block" id="descobrir">
+    <div class="wrap disc">
+      <div class="reveal">
+        <span class="eyebrow">Descobrir</span>
+        <h2>Experimente antes do <em>frasco inteiro.</em></h2>
+        <p class="lead" style="margin-top:24px">Fragrâncias icônicas em decants envasados com precisão. Encontre a sua assinatura sem comprar no escuro.</p>
+      </div>
+      <div class="list reveal">
+        <div class="row"><span class="n">01</span><div><h3>Originais e rastreáveis</h3><p>Decants envasados a partir de frascos originais, com lote registrado.</p></div></div>
+        <div class="row"><span class="n">02</span><div><h3>Envio para todo o Brasil</h3><p>Embalagem protegida.</p></div></div>
+        <div class="row"><span class="n">03</span><div><h3>Pronto para presentear</h3><p>Estojos elegantes e cartão personalizado sob encomenda.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="colecoes">
+    <div class="wrap">
+      <div class="head reveal">
+        <div><span class="eyebrow">Coleções</span><h2>Escolha pelo <em>humor.</em></h2></div>
+        <a class="more" href="#colecoes">Ver todas <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="cols reveal">
+        <a class="col" href="#colecoes"><img src="assets/collections/floral.svg" alt="" loading="lazy"><span>Floral</span><small>Coleção</small></a>
+        <a class="col" href="#colecoes"><img src="assets/collections/amadeirado.svg" alt="" loading="lazy"><span>Amadeirado</span><small>Coleção</small></a>
+        <a class="col" href="#colecoes"><img src="assets/collections/fresco.svg" alt="" loading="lazy"><span>Fresco</span><small>Coleção</small></a>
+        <a class="col" href="#colecoes"><img src="assets/collections/noturno.svg" alt="" loading="lazy"><span>Noturno</span><small>Coleção</small></a>
+        <a class="col" href="#colecoes"><img src="assets/collections/assinatura.svg" alt="" loading="lazy"><span>Assinatura King</span><small>Coleção</small></a>
+        <a class="col photo" href="#colecoes"><img src="assets/products/asad-bourbon-photo.webp" alt="" loading="lazy"><span>Perfumes Originais</span><small>Frascos inteiros</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="mais-vendidos">
+    <div class="wrap">
+      <div class="head reveal">
+        <div><span class="eyebrow">Mais vendidos</span><h2>Os que <em>voltam</em> à sacola.</h2></div>
+        <a class="more" href="#mais-vendidos">Ver todos <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="grid reveal">
+        <article class="card">
+          <div class="ph"><img src="assets/products/club-de-nuit-photo.webp" alt="Decant Club de Nuit Intense Men ao lado do frasco original" loading="lazy" width="1200" height="1200"></div>
+          <h3>Club de Nuit Intense Men</h3><span class="type">Decant · Eau de Parfum</span>
+          <div class="buy"><span class="p"><small>a partir de</small>R$ 49,90</span><a class="add" href="#mais-vendidos">Escolher tamanho</a></div>
+        </article>
+        <article class="card">
+          <div class="ph"><img src="assets/products/attar-al-wesal-photo.webp" alt="Decant Attar Al Wesal ao lado do frasco original" loading="lazy" width="1200" height="1200"></div>
+          <h3>Attar Al Wesal</h3><span class="type">Decant · Eau de Parfum</span>
+          <div class="buy"><span class="p">R$ 89,90</span><a class="add" href="#mais-vendidos">Adicionar à sacola</a></div>
+        </article>
+        <article class="card">
+          <div class="ph"><img src="assets/products/fakhar-gold-photo.webp" alt="Decant Fakhar Gold Extrait ao lado do frasco original" loading="lazy" width="1200" height="1200"></div>
+          <h3>Fakhar Gold Extrait</h3><span class="type">Decant · Eau de Parfum</span>
+          <div class="buy"><span class="p">R$ 149,90</span><a class="add" href="#mais-vendidos">Adicionar à sacola</a></div>
+        </article>
+        <article class="card">
+          <div class="ph"><img src="assets/products/liquid-brun-photo.webp" alt="Decant Liquid Brun ao lado do frasco original" loading="lazy" width="1200" height="1200"></div>
+          <h3>Liquid Brun</h3><span class="type">Decant · Eau de Parfum</span>
+          <div class="buy"><span class="p">R$ 249,90</span><a class="add" href="#mais-vendidos">Adicionar à sacola</a></div>
+        </article>
+        <article class="card">
+          <div class="ph"><img src="assets/products/asad-bourbon-photo.webp" alt="Frasco do perfume Lattafa Asad Bourbon" loading="lazy" width="1080" height="1080"><span class="tag">Original</span></div>
+          <h3>Lattafa Asad Bourbon EDP 100 ml</h3><span class="type">Perfume original · Masculino</span>
+          <div class="buy"><span class="p">R$ 249,90</span><a class="add" href="#mais-vendidos">Adicionar à sacola</a></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block brand" id="a-marca">
+    <div class="wrap">
+      <svg class="crest reveal" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" aria-hidden="true"><path d="M10 40 7 18l11 9 10-15 10 15 11-9-3 22z"/><path d="M10 46h36"/><circle cx="28" cy="10" r="2"/><circle cx="7" cy="16" r="1.6"/><circle cx="49" cy="16" r="1.6"/></svg>
+      <span class="eyebrow reveal">A marca</span>
+      <h2 class="reveal">A realeza está nos <em>detalhes.</em></h2>
+      <p class="manifesto" id="manifesto">A King Decants nasceu para tornar a alta perfumaria acessível sem abrir mão do ritual. Cada decant é envasado à mão, identificado por lote e embalado como um presente — para que você descubra sua assinatura olfativa com confiança.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div><a class="logo" href="#inicio"><img src="assets/logo.png" alt="King Decants e Perfumaria" width="640" height="129" loading="lazy"></a>
+        <p>Fragrâncias icônicas em decants envasados com precisão. Luxo em cada gota.</p></div>
+      <div><h4>Loja</h4><ul><li><a href="#mais-vendidos">Mais vendidos</a></li><li><a href="#colecoes">Coleções</a></li><li><a href="#mais-vendidos">Sacola</a></li></ul></div>
+      <div><h4>Atendimento</h4><ul><li><a href="#inicio">Minha conta</a></li><li><a href="#inicio">Fale conosco</a></li><li>Seg. a sex., 9h às 18h</li></ul></div>
+      <div><h4>Pagamento seguro</h4><ul><li>PIX e cartão via InfinitePay.</li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 King Decants. Todos os direitos reservados.</span><span>Luxo em cada gota.</span></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- data ---------- */
+  // bottle: [image, natural w, natural h, height in design px]
+  const SLIDES = [
+    {tab:'Nuit',   word:'NUIT',   bg:'#0e0f12', name:'Club de Nuit Intense', kicker:'Decant · Eau de Parfum · Masculino', price:'a partir de R$ 49,90', img:'assets/products/club-de-nuit.webp',   w:451, h:801, H:560},
+    {tab:'Wesal',  word:'WESAL',  bg:'#170e0b', name:'Attar Al Wesal',       kicker:'Decant · Eau de Parfum · Masculino', price:'R$ 89,90',            img:'assets/products/attar-al-wesal.webp', w:344, h:835, H:575},
+    {tab:'Fakhar', word:'FAKHAR', bg:'#191306', name:'Fakhar Gold Extrait',  kicker:'Decant · Eau de Parfum · Unissex',   price:'R$ 149,90',           img:'assets/products/fakhar-gold.webp',    w:418, h:806, H:560},
+    {tab:'Brun',   word:'BRUN',   bg:'#1d0f09', name:'Liquid Brun',          kicker:'Decant · Eau de Parfum · Masculino', price:'R$ 249,90',           img:'assets/products/liquid-brun.webp',    w:329, h:880, H:590},
+  ];
+  // floating gold drops: x, y, w, base rotation, layer
+  const DROPS = [
+    [[392,170,62,-14],[968,228,74,12],[300,470,86,-8],[1250,450,80,18],[975,590,58,28],[-20,570,230,-10,'c'],[1282,30,180,20,'c']],
+    [[380,190,70,10],[958,220,64,-16],[292,480,78,14],[1238,438,88,-12],[968,600,66,-24],[-10,585,210,14,'c'],[1290,40,170,-18,'c']],
+    [[396,160,80,-20],[972,238,60,8],[306,490,70,20],[1246,462,76,-6],[962,576,72,16],[0,575,240,-16,'c'],[1278,36,190,12,'c']],
+    [[386,176,66,6],[962,226,80,-10],[296,466,82,-18],[1244,446,70,24],[970,596,62,-14],[-14,560,220,8,'c'],[1286,30,176,-22,'c']],
+  ];
+  const drop = id => `<svg viewBox="0 0 40 54" aria-hidden="true"><defs><linearGradient id="g${id}" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fbf1cf"/><stop offset=".4" stop-color="#e6c76f"/><stop offset=".75" stop-color="#b8952a"/><stop offset="1" stop-color="#5e4b16"/></linearGradient></defs><path d="M20 1C20 1 3 22 3 34a17 17 0 0 0 34 0C37 22 20 1 20 1z" fill="url(#g${id})"/><ellipse cx="13" cy="34" rx="3.2" ry="7" fill="#fffaf0" opacity=".55" transform="rotate(18 13 34)"/></svg>`;
+
+  /* ---------- build ---------- */
+  const stage = document.getElementById('stage');
+  const tabs = document.getElementById('tabs');
+  const underline = document.getElementById('underline');
+  const hero = document.querySelector('.hero');
+  let uid = 0;
+  const slides = SLIDES.map((s, i) => {
+    const el = document.createElement('section');
+    el.className = 'slide' + (i === 0 ? ' is-current' : '');
+    el.style.background = s.bg;
+    el.setAttribute('aria-roledescription', 'slide');
+    el.setAttribute('aria-label', `${i + 1} de ${SLIDES.length}: ${s.name}`);
+    const bw = s.H * s.w / s.h, bx = 720 - bw / 2, by = 708 - s.H + 22;
+    const piece = ([x, y, w, r, c]) => {
+      if (!c) { x += w * .15; y += w * .2; w *= .7; }
+      const d = (3.2 + Math.random() * 1.8).toFixed(2), dl = (-Math.random() * 4).toFixed(2);
+      return `<div class="piece" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));width:calc(${w}*var(--u));height:calc(${w * 1.35}*var(--u))"><i style="--r:${r}deg;--d:${d}s;--dl:${dl}s">${drop(uid++)}</i></div>`;
+    };
+    const sharp = DROPS[i].filter(p => !p[4]).map(piece).join('');
+    const blurred = DROPS[i].filter(p => p[4]).map(piece).join('');
+    el.innerHTML = `<div class="frame">
+      <div class="layer L-word"><div class="word">${s.word}</div></div>
+      <div class="layer L-shadow">
+        <div class="glow" style="left:calc(${720 - 330}*var(--u));top:calc(150*var(--u));width:calc(660*var(--u));height:calc(620*var(--u))"></div>
+        <div class="shadow" style="left:calc(${720 - 170}*var(--u));top:calc(${708 - 6}*var(--u));width:calc(340*var(--u));height:calc(34*var(--u))"></div>
+      </div>
+      <div class="layer L-bottle"><div class="bottle" role="img" aria-label="${s.name}: decant King Decants ao lado do frasco original" style="background-image:url('${s.img}');left:calc(${bx}*var(--u));top:calc(${by}*var(--u));width:calc(${bw}*var(--u));height:calc(${s.H}*var(--u))"></div></div>
+      <div class="layer L-fruit">${sharp}</div>
+      <div class="layer L-corner corner">${blurred}</div>
+    </div>`;
+    stage.appendChild(el);
+    const b = document.createElement('button');
+    b.textContent = s.tab; b.type = 'button';
+    b.addEventListener('click', () => { touch(); go(i, i > cur ? 1 : -1); });
+    tabs.appendChild(b);
+    return el;
+  });
+  const tabBtns = [...tabs.querySelectorAll('button')];
+
+  /* ---------- scale ---------- */
+  const isMobile = () => innerWidth <= 820 || innerHeight > innerWidth;
+  let U = 1;
+  function layout() {
+    const W = hero.clientWidth, H = hero.clientHeight, root = document.documentElement.style;
+    if (isMobile()) {
+      U = Math.min(W / 560, (H - 250) / 600);
+      hero.style.setProperty('--fy', '6px');
+      hero.style.setProperty('--n', '1px');
+    } else {
+      U = Math.min(W / 1440, H / 900);
+      hero.style.setProperty('--fy', '0px');
+      hero.style.setProperty('--n', Math.max(.5, Math.min(Math.min(W / 1440, H / 900), 1.3)) + 'px');
+    }
+    hero.style.setProperty('--u', U + 'px');
+    sizeWords();
+    moveUnderline();
+  }
+  const cvs = document.createElement('canvas').getContext('2d');
+  function sizeWords() {
+    cvs.font = '600 100px "Cormorant Garamond"';
+    const visible = isMobile() ? Math.min(1440, hero.clientWidth / U) * 0.92 : 1240;
+    const target = isMobile() ? visible : 1300;
+    stage.querySelectorAll('.word').forEach(el => {
+      const m = cvs.measureText(el.textContent);
+      const ink100 = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+      let F = 470, ls = .01;
+      const at = f => ink100 * f / 100 + (el.textContent.length - 1) * ls * f;
+      if (at(F) > visible) { ls = -0.01; F = Math.min(470, target / (ink100 / 100 + (el.textContent.length - 1) * ls)); }
+      const cap = 0.63 * F, base = 400 + cap / 2;
+      el.style.fontSize = `calc(${F}*var(--u))`;
+      el.style.letterSpacing = ls + 'em';
+      el.style.top = `calc(${base - 0.9 * F}*var(--u))`;
+    });
+  }
+  function moveUnderline() {
+    const b = tabBtns[cur]; if (!b) return;
+    underline.style.width = b.offsetWidth + 'px';
+    underline.style.transform = `translateX(${b.offsetLeft}px)`;
+    tabBtns.forEach((t, j) => t.setAttribute('aria-current', j === cur ? 'true' : 'false'));
+  }
+
+  /* ---------- meta ---------- */
+  const $ = id => document.getElementById(id);
+  function setMeta(i) {
+    const s = SLIDES[i];
+    $('shopName').textContent = s.name; $('shopPrice').textContent = s.price;
+    $('kicker').textContent = s.kicker; $('idx').textContent = String(i + 1).padStart(2, '0');
+    $('live').textContent = `${s.name}, ${s.price}`;
+    hero.style.background = s.bg;
+  }
+
+  /* ---------- transition ---------- */
+  const T = [0,.031,.134,.206,.278,.34,.412,.485,.546,.583,.62,.69,.79,.85,.93,1];
+  const C = [0,.006,.012,.023,.047,.07,.105,.158,.246,.55,.825,.9,.94,.956,.975,1];
+  const cover = t => { if (t >= 1) return 1; let i = 0; while (T[i + 1] < t) i++; const k = (t - T[i]) / (T[i + 1] - T[i]); const s = k * k * (3 - 2 * k); return C[i] + (C[i + 1] - C[i]) * s; };
+  const FACT = {'L-word':.40,'L-shadow':.30,'L-bottle':.15,'L-fruit':.55,'L-corner':.75};
+  const layersOf = el => [...el.querySelectorAll('.layer')].map(l => [l, FACT[l.classList[1]]]);
+  let cur = 0, busy = false;
+  function go(next, dir) {
+    if (busy || next === cur) return;
+    const A = slides[cur], B = slides[next];
+    cur = next; moveUnderline(); setMeta(next);
+    if (reduce) { A.classList.remove('is-current'); B.classList.add('is-current'); return; }
+    busy = true;
+    B.style.visibility = 'visible'; B.style.zIndex = 1; A.style.zIndex = 2;
+    const fw = 1440 * U, la = layersOf(A), lb = layersOf(B), t0 = performance.now();
+    lb.forEach(([l, f]) => l.style.transform = `translateX(${dir * f * fw}px)`);
+    (function frame(now) {
+      const t = (now - t0) / 970, c = cover(Math.min(t, 1));
+      A.style.clipPath = dir > 0 ? `inset(0 ${c * 100}% 0 0)` : `inset(0 0 0 ${c * 100}%)`;
+      la.forEach(([l]) => l.style.transform = `translateX(${-dir * c * .14 * fw}px)`);
+      const k0 = Math.min(1, Math.max(0, (t - .5) / .42)), k = 1 - (1 - k0) * (1 - k0);
+      lb.forEach(([l, f]) => l.style.transform = `translateX(${dir * (1 - k) * f * fw}px)`);
+      if (t < 1 || k < 1) return requestAnimationFrame(frame);
+      [A, B].forEach(s => { s.style.clipPath = ''; s.style.zIndex = ''; s.style.visibility = ''; s.querySelectorAll('.layer').forEach(l => l.style.transform = ''); });
+      A.classList.remove('is-current'); B.classList.add('is-current'); busy = false;
+    })(t0);
+  }
+  const step = d => go((cur + d + slides.length) % slides.length, d);
+
+  /* ---------- controls ---------- */
+  let last = -Infinity; const touch = () => last = performance.now();
+  $('next').addEventListener('click', () => { touch(); step(1); });
+  $('prev').addEventListener('click', () => { touch(); step(-1); });
+  addEventListener('keydown', e => {
+    if (hero.getBoundingClientRect().bottom < innerHeight * .4) return;
+    if (e.key === 'ArrowRight') { touch(); step(1); }
+    if (e.key === 'ArrowLeft') { touch(); step(-1); }
+  });
+  let px = null, py = null;
+  stage.addEventListener('pointerdown', e => { px = e.clientX; py = e.clientY; });
+  addEventListener('pointerup', e => {
+    if (px === null) return; const dx = e.clientX - px, dy = e.clientY - py; px = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { touch(); step(dx < 0 ? 1 : -1); }
+  });
+  hero.addEventListener('focusin', touch);
+  let heroVisible = true;
+  new IntersectionObserver(([e]) => heroVisible = e.isIntersecting).observe(hero);
+  setInterval(() => {
+    if (!document.hidden && heroVisible && performance.now() - last > 6000) step(1);
+  }, 3600);
+
+  /* ---------- opening ---------- */
+  addEventListener('resize', layout);
+  layout(); setMeta(0);
+  const ui = $('ui');
+  const open = () => {
+    if (ui.classList.contains('revealed')) return;
+    layout();
+    if (!reduce) {
+      const fw = 1440 * U;
+      layersOf(slides[0]).forEach(([l, f]) => l.animate(
+        [{transform:`translateX(${f * fw}px)`},{transform:'translateX(0)'}],
+        {duration:900, easing:'cubic-bezier(.22,.8,.3,1)'}));
+    }
+    ui.classList.add('revealed');
+  };
+  document.fonts.ready.then(open);
+  setTimeout(open, 3000);
+
+  /* ---------- sections ---------- */
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.15});
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  const man = $('manifesto');
+  man.innerHTML = man.textContent.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+  const words = [...man.querySelectorAll('.w')];
+  const fill = () => {
+    const r = man.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35)));
+    const n = Math.round(p * words.length);
+    words.forEach((w, i) => w.classList.toggle('on', i < n));
+  };
+  if (!reduce) { addEventListener('scroll', fill, {passive:true}); fill(); }
+})();
+</script>
+</body>
+</html>
