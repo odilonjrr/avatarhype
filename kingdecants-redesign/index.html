@@ -40,11 +40,15 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(212,175,55,.26),rgba(212,175,55,0));}
 .shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),rgba(0,0,0,0));filter:blur(calc(4*var(--u)))}
 .bottle{position:absolute;background-size:contain;background-repeat:no-repeat;background-position:center bottom;-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,#000 82%,transparent 100%);filter:drop-shadow(0 calc(30*var(--u)) calc(40*var(--u)) rgba(0,0,0,.55))}
-.piece{position:absolute}
-.piece > i{display:block;opacity:.88;width:100%;height:100%;animation:bob var(--d,4s) var(--dl,0s) ease-in-out infinite alternate;transform:rotate(var(--r,0deg))}
-.piece svg{width:100%;height:100%;overflow:visible}
-.corner .piece{filter:blur(calc(10*var(--u)));opacity:.55}
-@keyframes bob{from{transform:translateY(calc(-7*var(--u))) rotate(calc(var(--r,0deg) - 3deg))}to{transform:translateY(calc(7*var(--u))) rotate(calc(var(--r,0deg) + 3deg))}}
+.dust{position:absolute;border-radius:50%;background:radial-gradient(circle,#fffaf0 0,#f1dfa6 30%,rgba(212,175,55,.5) 55%,rgba(212,175,55,0) 72%);opacity:0;animation:rise var(--d,9s) var(--dl,0s) linear infinite}
+@keyframes rise{0%{transform:translate(0,0);opacity:0}18%{opacity:var(--o,.8)}80%{opacity:var(--o,.8)}100%{transform:translate(var(--dx,0px),calc(-110*var(--u)));opacity:0}}
+.glint{position:absolute}
+.glint > i{display:block;width:100%;height:100%;animation:twinkle var(--d,4s) var(--dl,0s) ease-in-out infinite}
+.glint svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 calc(6*var(--u)) rgba(241,223,166,.75))}
+@keyframes twinkle{0%,100%{opacity:.12;transform:scale(.45) rotate(-12deg)}50%{opacity:1;transform:scale(1) rotate(12deg)}}
+.bokeh{position:absolute;border-radius:50%;background:radial-gradient(circle at 42% 40%,rgba(246,214,120,.34) 0,rgba(212,160,40,.18) 38%,rgba(184,130,30,.06) 60%,rgba(184,130,30,0) 72%);animation:breathe var(--d,7s) var(--dl,0s) ease-in-out infinite alternate}
+.bokeh.ring{background:radial-gradient(circle,rgba(212,175,55,0) 52%,rgba(236,196,96,.16) 62%,rgba(212,160,40,.05) 68%,rgba(212,175,55,0) 72%)}
+@keyframes breathe{from{transform:translateY(calc(-10*var(--u))) scale(.96);opacity:.7}to{transform:translateY(calc(10*var(--u))) scale(1.04);opacity:1}}
 
 .ui{position:absolute;inset:0;z-index:10;pointer-events:none}
 .ui a,.ui button{pointer-events:auto}
@@ -165,7 +169,9 @@ footer ul a:hover{color:var(--ivory)}
   .fgrid{grid-template-columns:1fr 1fr}.fgrid > :first-child{grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){
-  .piece > i{animation:none}
+  .dust{animation:none;opacity:var(--o,.6)}
+  .glint > i,.bokeh{animation:none}
+  .glint > i{opacity:.8}
   .reveal{opacity:1;transform:none;transition:none}
   .rise{translate:0 0;opacity:1}
   .underline{transition:none}
@@ -309,21 +315,37 @@ footer ul a:hover{color:var(--ivory)}
     {tab:'Fakhar', word:'FAKHAR', bg:'#191306', name:'Fakhar Gold Extrait',  kicker:'Decant · Eau de Parfum · Unissex',   price:'R$ 149,90',           img:'assets/products/fakhar-gold.webp',    w:418, h:806, H:560},
     {tab:'Brun',   word:'BRUN',   bg:'#1d0f09', name:'Liquid Brun',          kicker:'Decant · Eau de Parfum · Masculino', price:'R$ 249,90',           img:'assets/products/liquid-brun.webp',    w:329, h:880, H:590},
   ];
-  // floating gold drops: x, y, w, base rotation, layer
-  const DROPS = [
-    [[392,170,62,-14],[968,228,74,12],[300,470,86,-8],[1250,450,80,18],[975,590,58,28],[-20,570,230,-10,'c'],[1282,30,180,20,'c']],
-    [[380,190,70,10],[958,220,64,-16],[292,480,78,14],[1238,438,88,-12],[968,600,66,-24],[-10,585,210,14,'c'],[1290,40,170,-18,'c']],
-    [[396,160,80,-20],[972,238,60,8],[306,490,70,20],[1246,462,76,-6],[962,576,72,16],[0,575,240,-16,'c'],[1278,36,190,12,'c']],
-    [[386,176,66,6],[962,226,80,-10],[296,466,82,-18],[1244,446,70,24],[970,596,62,-14],[-14,560,220,8,'c'],[1286,30,176,-22,'c']],
+  // light: seeded random so every slide keeps a stable composition
+  const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const STAR = '<svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-10C.9-2.4 2.4-.9 10 0 2.4.9.9 2.4 0 10-.9 2.4-2.4.9-10 0-2.4-.9-.9-2.4 0-10z" fill="#fbf1cf"/><circle r="1.6" fill="#fff"/></svg>';
+  // glints: x, y, size — scattered around the bottle, not on it
+  const GLINTS = [
+    [[400,214,40],[1010,250,30],[330,520,26],[1236,470,44],[1000,612,22],[560,150,18]],
+    [[420,236,34],[986,214,44],[318,500,30],[1222,430,28],[1004,628,36],[880,140,18]],
+    [[388,196,44],[1014,262,28],[340,540,36],[1258,486,30],[986,600,24],[548,132,20]],
+    [[410,206,30],[992,232,40],[326,488,40],[1240,452,26],[1012,616,30],[904,150,18]],
   ];
-  const drop = id => `<svg viewBox="0 0 40 54" aria-hidden="true"><defs><linearGradient id="g${id}" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fbf1cf"/><stop offset=".4" stop-color="#e6c76f"/><stop offset=".75" stop-color="#b8952a"/><stop offset="1" stop-color="#5e4b16"/></linearGradient></defs><path d="M20 1C20 1 3 22 3 34a17 17 0 0 0 34 0C37 22 20 1 20 1z" fill="url(#g${id})"/><ellipse cx="13" cy="34" rx="3.2" ry="7" fill="#fffaf0" opacity=".55" transform="rotate(18 13 34)"/></svg>`;
+  const light = i => {
+    const r = rng(97 + i * 131), rand = (a, b) => a + r() * (b - a);
+    const anim = (d0, d1) => `--d:${rand(d0, d1).toFixed(2)}s;--dl:${(-rand(0, d1)).toFixed(2)}s`;
+    let dust = '';
+    for (let k = 0; k < 46; k++) {
+      let x = rand(40, 1400); const y = rand(120, 820);
+      if (x > 590 && x < 850 && r() < .7) x += x < 720 ? -200 : 200;   // keep the bottle mostly clear
+      const sz = r() < .14 ? rand(6, 10) : rand(2, 5);
+      dust += `<span class="dust" style="left:calc(${x.toFixed(0)}*var(--u));top:calc(${y.toFixed(0)}*var(--u));width:calc(${sz.toFixed(1)}*var(--u));height:calc(${sz.toFixed(1)}*var(--u));--o:${rand(.35, .95).toFixed(2)};--dx:calc(${rand(-30, 30).toFixed(0)}*var(--u));${anim(7, 14)}"></span>`;
+    }
+    const glints = GLINTS[i].map(([x, y, w]) => `<div class="glint" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));width:calc(${w}*var(--u));height:calc(${w}*var(--u))"><i style="${anim(2.8, 5.2)}">${STAR}</i></div>`).join('');
+    const b = (x, y, w, blur, ring) => `<span class="bokeh${ring ? ' ring' : ''}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));width:calc(${w}*var(--u));height:calc(${w}*var(--u));filter:blur(calc(${blur}*var(--u)));${anim(6, 10)}"></span>`;
+    const bokeh = b(-90, 560, 340, 14) + b(1250, -40, 280, 12) + b(150, 70, 120, 5, 1) + b(1180, 640, 150, 6, 1) + b(60, 380, 70, 3) + b(1330, 330, 90, 4);
+    return {front: glints + dust, corner: bokeh};
+  };
 
   /* ---------- build ---------- */
   const stage = document.getElementById('stage');
   const tabs = document.getElementById('tabs');
   const underline = document.getElementById('underline');
   const hero = document.querySelector('.hero');
-  let uid = 0;
   const slides = SLIDES.map((s, i) => {
     const el = document.createElement('section');
     el.className = 'slide' + (i === 0 ? ' is-current' : '');
@@ -331,13 +353,7 @@ footer ul a:hover{color:var(--ivory)}
     el.setAttribute('aria-roledescription', 'slide');
     el.setAttribute('aria-label', `${i + 1} de ${SLIDES.length}: ${s.name}`);
     const bw = s.H * s.w / s.h, bx = 720 - bw / 2, by = 708 - s.H + 22;
-    const piece = ([x, y, w, r, c]) => {
-      if (!c) { x += w * .15; y += w * .2; w *= .7; }
-      const d = (3.2 + Math.random() * 1.8).toFixed(2), dl = (-Math.random() * 4).toFixed(2);
-      return `<div class="piece" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));width:calc(${w}*var(--u));height:calc(${w * 1.35}*var(--u))"><i style="--r:${r}deg;--d:${d}s;--dl:${dl}s">${drop(uid++)}</i></div>`;
-    };
-    const sharp = DROPS[i].filter(p => !p[4]).map(piece).join('');
-    const blurred = DROPS[i].filter(p => p[4]).map(piece).join('');
+    const L = light(i);
     el.innerHTML = `<div class="frame">
       <div class="layer L-word"><div class="word">${s.word}</div></div>
       <div class="layer L-shadow">
@@ -345,8 +361,8 @@ footer ul a:hover{color:var(--ivory)}
         <div class="shadow" style="left:calc(${720 - 170}*var(--u));top:calc(${708 - 6}*var(--u));width:calc(340*var(--u));height:calc(34*var(--u))"></div>
       </div>
       <div class="layer L-bottle"><div class="bottle" role="img" aria-label="${s.name}: decant King Decants ao lado do frasco original" style="background-image:url('${s.img}');left:calc(${bx}*var(--u));top:calc(${by}*var(--u));width:calc(${bw}*var(--u));height:calc(${s.H}*var(--u))"></div></div>
-      <div class="layer L-fruit">${sharp}</div>
-      <div class="layer L-corner corner">${blurred}</div>
+      <div class="layer L-fruit" aria-hidden="true">${L.front}</div>
+      <div class="layer L-corner" aria-hidden="true">${L.corner}</div>
     </div>`;
     stage.appendChild(el);
     const b = document.createElement('button');
